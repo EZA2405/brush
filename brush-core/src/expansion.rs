@@ -2687,7 +2687,15 @@ fn list_element_fields(values: Vec<String>, preserve_empty_elements: bool) -> Ve
 
 fn coalesce_expansions(mut expansions: Vec<Expansion>) -> Expansion {
     if expansions.len() == 1 {
-        return expansions.pop().unwrap_or_default();
+        // As below, the result isn't undefined, even if its only piece is.
+        let undefined = false;
+        return expansions
+            .pop()
+            .map(|expansion| Expansion {
+                undefined,
+                ..expansion
+            })
+            .unwrap_or_default();
     }
     expansions
         .into_iter()
